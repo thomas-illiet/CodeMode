@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${repo_dir}"
+
+docker compose config --quiet
+docker compose build
+docker compose stop portal mcp mcp-trusted worker
+docker compose up --detach --wait --wait-timeout 180
+CODEMODE_SMOKE_PAUSE_PORTAL="${CODEMODE_SMOKE_PAUSE_PORTAL:-1}" \
+  CODEMODE_SMOKE_PAUSE_REDIS="${CODEMODE_SMOKE_PAUSE_REDIS:-1}" \
+  uv run --locked python scripts/demo_check.py
+
+security_probe=$'import os, sys, tempfile\nfrom pathlib import Path\nassert os.getuid() == int(sys.argv[1])\nstatus = dict(line.split(":", 1) for line in Path("/proc/self/status").read_text().splitlines() if ":" in line)\nassert int(status["CapEff"].strip(), 16) == 0\nassert status["NoNewPrivs"].strip() == "1"\nassert os.statvfs("/").f_flag & os.ST_RDONLY\nwith tempfile.NamedTemporaryFile(dir="/tmp") as probe:\n probe.write(b"ok")'
+
+for service in portal mcp worker; do
+  docker compose exec -T "${service}" python -c "${security_probe}" 10001
+  docker run --rm --network none \
+    --user 12345:0 --read-only --cap-drop ALL \
+    --security-opt no-new-privileges=true \
+    --tmpfs /tmp:rw,nosuid,noexec,size=128m,mode=1777 \
+    "codemode-${service}:local" python -c "${security_probe}" 12345
+done
+
+printf 'Images portal, MCP et worker vérifiées sous deux UID non-root.\n'

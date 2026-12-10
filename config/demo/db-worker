@@ -1,0 +1,1 @@
+postgresql://codemode_worker:demo-worker@postgres:5432/codemode

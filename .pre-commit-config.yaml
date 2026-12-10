@@ -1,0 +1,27 @@
+repos:
+  - repo: builtin
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-json
+      - id: check-toml
+      - id: check-yaml
+  - repo: local
+    hooks:
+      - id: ruff
+        name: Ruff lint
+        entry: uv run --locked ruff check
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: Ruff formatting
+        entry: uv run --locked ruff format --check
+        language: system
+        types: [python]
+      - id: python-docstrings
+        name: Python function documentation
+        entry: uv run --locked python scripts/check_docstrings.py
+        language: system
+        pass_filenames: false
+        types: [python]

@@ -1,0 +1,14 @@
+version: 1
+upstreams:
+  - id: inventory
+    description: Consultez les équipements et leurs tickets de suivi.
+    url: http://inventory:8080/mcp
+    namespace: inventory
+    allowed_tools:
+      - name: get_asset
+  - id: support
+    description: Consultez l’état des tickets de support.
+    url: http://support:8080/mcp
+    namespace: support
+    allowed_tools:
+      - name: get_ticket

@@ -1,0 +1,3 @@
+user default on nopass -@all +ping
+user codemode_mcp on >demo-usage-producer ~codemode:usage:{usage}:* -@all +ping +get +exists +eval +xadd
+user codemode_worker on >demo-usage-worker ~codemode:usage:{usage}:* -@all +ping +get +exists +eval +xadd +xread +xrevrange +xrange +xtrim +xdel +unlink +set

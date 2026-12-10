@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${repo_dir}"
+test_instance="codemode-test-pg-$$"
+test_redis="codemode-test-redis-$$"
+postgres_image="postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73"
+redis_image="redis:7.4.12-alpine3.22@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
+
+docker run --rm --detach --name "${test_instance}" --publish 127.0.0.1::5432 \
+  --env POSTGRES_DB=codemode --env POSTGRES_PASSWORD=test-bootstrap \
+  --mount "type=bind,source=${repo_dir}/config/demo/postgres-init.sql,target=/docker-entrypoint-initdb.d/10-codemode.sql,readonly" \
+  --mount "type=bind,source=${repo_dir}/config/demo/postgres-worker.sql,target=/docker-entrypoint-initdb.d/20-worker.sql,readonly" \
+  "${postgres_image}" >/dev/null
+trap 'docker stop "${test_instance}" "${test_redis}" >/dev/null 2>&1 || true' EXIT
+docker run --rm --detach --name "${test_redis}" --publish 127.0.0.1::6379 \
+  "${redis_image}" redis-server --protected-mode no --save "" >/dev/null
+
+for _ in {1..30}; do
+  if docker exec "${test_instance}" pg_isready -q -h 127.0.0.1 -U postgres -d codemode \
+    && [[ "$(docker exec "${test_redis}" redis-cli ping)" == PONG ]]; then
+    break
+  fi
+  sleep 1
+done
+docker exec "${test_instance}" pg_isready -h 127.0.0.1 -U postgres -d codemode
+address="$(docker port "${test_instance}" 5432/tcp)"
+redis_address="$(docker port "${test_redis}" 6379/tcp)"
+docker exec "${test_instance}" createdb -U postgres -O codemode_owner codemode_rekey_test
+
+CODEMODE_DATABASE_URL="postgresql://codemode_owner:demo-owner@${address}/codemode" \
+  uv run --locked alembic upgrade head
+CODEMODE_DATABASE_URL="postgresql://codemode_owner:demo-owner@${address}/codemode_rekey_test" \
+  uv run --locked alembic upgrade head
+
+export CODEMODE_TEST_DATABASE_URL="postgresql://codemode_portal:demo-portal@${address}/codemode"
+export CODEMODE_TEST_MCP_DATABASE_URL="postgresql://codemode_mcp:demo-mcp@${address}/codemode"
+export CODEMODE_TEST_REKEY_DATABASE_URL="postgresql://codemode_owner:demo-owner@${address}/codemode_rekey_test"
+export CODEMODE_TEST_WORKER_DATABASE_URL="postgresql://codemode_worker:demo-worker@${address}/codemode"
+export CODEMODE_TEST_REDIS_URL="redis://${redis_address}/0"
+make test-full

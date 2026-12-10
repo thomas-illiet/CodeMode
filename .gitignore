@@ -1,0 +1,17 @@
+**/.DS_Store
+/.venv/
+/.coverage
+/.pytest_cache/
+/.ruff_cache/
+/.ty/
+/.hypothesis/
+/dist/
+/build/
+__pycache__/
+*.py[cod]
+/frontend/node_modules/
+/frontend/dist/
+/frontend/coverage/
+/frontend/openapi.json
+/frontend/playwright-report/
+/frontend/test-results/

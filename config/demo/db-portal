@@ -1,0 +1,1 @@
+postgresql+psycopg://codemode_portal:demo-portal@postgres:5432/codemode

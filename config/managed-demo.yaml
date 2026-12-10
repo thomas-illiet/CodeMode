@@ -1,0 +1,73 @@
+version: 1
+custom_endpoint_origins:
+  - http://inventory-custom:8080
+  - http://jira:8080
+  - https://secure-inventory:8443
+oauth_token_origins:
+  - http://jira:8080
+upstreams:
+  - id: jira
+    label: Jira Cloud
+    description: View Jira issues and their status.
+    tags: [Issue tracking, Development]
+    url: http://jira:8080/mcp
+    namespace: jira
+    auth:
+      header: Authorization
+      value: "Bearer {token}"
+    required: false
+    allowed_tools:
+      - name: get_ticket
+  - id: bitbucket
+    label: Bitbucket Cloud
+    description: Browse Bitbucket repositories available to your organization.
+    tags: [Development, Repositories]
+    url: http://bitbucket:8080/mcp
+    namespace: bitbucket
+    auth:
+      header: X-API-Key
+      value: "{token}"
+      token_file: /run/secrets/demo_bitbucket
+    allowed_tools:
+      - regex: "get_[a-z_]+"
+  - id: github
+    label: GitHub
+    description: View your GitHub repositories and the account associated with your token.
+    tags: [Development, Repositories]
+    url: http://github:8080/mcp
+    namespace: github
+    auth:
+      header: Authorization
+      value: "Bearer {token}"
+    required: false
+    allowed_tools:
+      - names: [get_repository, get_account]
+  - id: inventory
+    label: Demo inventory
+    description: View demo equipment records and related support tickets.
+    tags: [Asset inventory, Internal]
+    url: http://inventory:8080/mcp
+    namespace: inventory
+    allowed_tools:
+      - name: get_asset
+  - id: secure-inventory
+    label: Technical inventory
+    description: View technical equipment records and related support tickets.
+    tags: [Asset inventory, Internal]
+    url: https://secure-inventory:8443/mcp
+    namespace: secure-inventory
+    tls:
+      client_cert_file: /demo-upstream-client-tls/client.pem
+      client_key_file: /demo-upstream-client-tls/client.key
+      ca_file: /demo-upstream-client-tls/server-ca.pem
+    allowed_tools:
+      - name: get_asset
+  - id: tool-filter-demo
+    label: Demo tool filters
+    description: Compare tools that match the catalog filter with tools that are excluded.
+    tags: [Demo]
+    url: http://tool-filter-demo:8080/mcp
+    namespace: tool-filter-demo
+    required: false
+    allowed_tools:
+      - name: get_asset

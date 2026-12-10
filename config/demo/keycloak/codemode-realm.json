@@ -1,0 +1,77 @@
+{
+  "realm": "codemode",
+  "displayName": "CodeMode",
+  "enabled": true,
+  "internationalizationEnabled": false,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "verifyEmail": false,
+  "loginWithEmailAllowed": true,
+  "users": [
+    {
+      "id": "87926e43-54e6-41f5-8403-011fe94dfcc1",
+      "username": "alice",
+      "firstName": "Alice",
+      "lastName": "Demo",
+      "email": "alice@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-alice",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "87926e43-54e6-41f5-8403-011fe94dfcc2",
+      "username": "bob",
+      "firstName": "Bob",
+      "lastName": "Demo",
+      "email": "bob@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-bob",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "87926e43-54e6-41f5-8403-011fe94dfcc3",
+      "username": "admin",
+      "firstName": "Admin",
+      "lastName": "Demo",
+      "email": "admin@example.test",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo-admin",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "clientId": "codemode-portal",
+      "secret": "synthetic-portal-client",
+      "redirectUris": [
+        "http://localhost:8080/auth/callback"
+      ]
+    }
+  ]
+}
